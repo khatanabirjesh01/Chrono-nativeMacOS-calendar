@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>Chrono</string>
+    <key>CFBundleExecutable</key>
+    <string>Chrono</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.chrono.macos</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>Chrono</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>15.0</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 Chrono. Free for personal use.</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSSupportsAutomaticTermination</key>
+    <false/>
+    <key>NSSupportsSuddenTermination</key>
+    <false/>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Chrono requires full access to your macOS calendars to display, create, reschedule, and synchronize events directly with your connected Google, iCloud, and CalDAV accounts.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>Chrono reads and updates events in your connected calendars so changes synchronize directly with your original accounts.</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>Chrono requires full access to Apple Reminders to display, create, complete, and reschedule reminders alongside your calendar timeline.</string>
+    <key>NSRemindersUsageDescription</key>
+    <string>Chrono reads and updates your Apple Reminders lists and displays scheduled reminders on your timeline.</string>
+</dict>
+</plist>
