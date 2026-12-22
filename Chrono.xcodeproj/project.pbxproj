@@ -1,0 +1,297 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* ChronoModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* ChronoModels.swift */; };
+		A10000020000000000000001 /* CalendarProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* CalendarProtocols.swift */; };
+		A10000030000000000000001 /* CalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* CalendarService.swift */; };
+		A10000040000000000000001 /* EventKitCalendarProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* EventKitCalendarProvider.swift */; };
+		A10000050000000000000001 /* AppleRemindersProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* AppleRemindersProvider.swift */; };
+		A10000060000000000000001 /* KeychainTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* KeychainTokenStore.swift */; };
+		A10000070000000000000001 /* GoogleOAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* GoogleOAuthClient.swift */; };
+		A10000080000000000000001 /* GoogleTasksProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* GoogleTasksProvider.swift */; };
+		A10000090000000000000001 /* AccountManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* AccountManager.swift */; };
+		A10000100000000000000001 /* SynchronizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000100000000000000001 /* SynchronizationManager.swift */; };
+		A10000110000000000000001 /* CalendarLayoutEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000110000000000000001 /* CalendarLayoutEngine.swift */; };
+		A10000120000000000000001 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000120000000000000001 /* NotificationManager.swift */; };
+		A10000130000000000000001 /* LocalPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* LocalPersistence.swift */; };
+		A10000140000000000000001 /* ColorHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000140000000000000001 /* ColorHelpers.swift */; };
+		A10000150000000000000001 /* ChronoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000150000000000000001 /* ChronoApp.swift */; };
+		A10000160000000000000001 /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000160000000000000001 /* MainWindowView.swift */; };
+		A10000170000000000000001 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000170000000000000001 /* SidebarView.swift */; };
+		A10000180000000000000001 /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000180000000000000001 /* TimelineView.swift */; };
+		A10000190000000000000001 /* MonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000190000000000000001 /* MonthView.swift */; };
+		A10000200000000000000001 /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000200000000000000001 /* AgendaView.swift */; };
+		A10000210000000000000001 /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000210000000000000001 /* EventEditorView.swift */; };
+		A10000220000000000000001 /* RemindersTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000220000000000000001 /* RemindersTasksView.swift */; };
+		A10000230000000000000001 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000230000000000000001 /* MenuBarView.swift */; };
+		A10000240000000000000001 /* QuickCreateAndFloatingViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000240000000000000001 /* QuickCreateAndFloatingViews.swift */; };
+		A10000250000000000000001 /* ProductivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000250000000000000001 /* ProductivityView.swift */; };
+		A10000260000000000000001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000260000000000000001 /* SettingsView.swift */; };
+		A10000270000000000000001 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = B10000270000000000000001 /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B10000010000000000000001 /* ChronoModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/Models/ChronoModels.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* CalendarProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/CalendarService/CalendarProtocols.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* CalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/CalendarService/CalendarService.swift; sourceTree = "<group>"; };
+		B10000040000000000000001 /* EventKitCalendarProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/EventKitProvider/EventKitCalendarProvider.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* AppleRemindersProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/AppleRemindersProvider/AppleRemindersProvider.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* KeychainTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/GoogleTasksProvider/KeychainTokenStore.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* GoogleOAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/GoogleTasksProvider/GoogleOAuthClient.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* GoogleTasksProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/GoogleTasksProvider/GoogleTasksProvider.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* AccountManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/AccountManager/AccountManager.swift; sourceTree = "<group>"; };
+		B10000100000000000000001 /* SynchronizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/SynchronizationManager/SynchronizationManager.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* CalendarLayoutEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/CalendarLayoutEngine/CalendarLayoutEngine.swift; sourceTree = "<group>"; };
+		B10000120000000000000001 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/NotificationManager/NotificationManager.swift; sourceTree = "<group>"; };
+		B10000130000000000000001 /* LocalPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/ChronoCore/LocalPersistence/LocalPersistence.swift; sourceTree = "<group>"; };
+		B10000140000000000000001 /* ColorHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/App/ColorHelpers.swift; sourceTree = "<group>"; };
+		B10000150000000000000001 /* ChronoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/App/ChronoApp.swift; sourceTree = "<group>"; };
+		B10000160000000000000001 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/MainWindowView.swift; sourceTree = "<group>"; };
+		B10000170000000000000001 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/SidebarView.swift; sourceTree = "<group>"; };
+		B10000180000000000000001 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/TimelineView.swift; sourceTree = "<group>"; };
+		B10000190000000000000001 /* MonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/MonthView.swift; sourceTree = "<group>"; };
+		B10000200000000000000001 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/AgendaView.swift; sourceTree = "<group>"; };
+		B10000210000000000000001 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/EventEditorView.swift; sourceTree = "<group>"; };
+		B10000220000000000000001 /* RemindersTasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/RemindersTasksView.swift; sourceTree = "<group>"; };
+		B10000230000000000000001 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/MenuBarInterface/MenuBarView.swift; sourceTree = "<group>"; };
+		B10000240000000000000001 /* QuickCreateAndFloatingViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/QuickCreateAndFloatingViews.swift; sourceTree = "<group>"; };
+		B10000250000000000000001 /* ProductivityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Views/ProductivityView.swift; sourceTree = "<group>"; };
+		B10000260000000000000001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/Chrono/Settings/SettingsView.swift; sourceTree = "<group>"; };
+		B10000270000000000000001 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
+		B10000280000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Resources/Info.plist; sourceTree = "<group>"; };
+		B10000290000000000000001 /* Chrono.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Resources/Chrono.entitlements; sourceTree = "<group>"; };
+		B10000300000000000000001 /* Chrono.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Chrono.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		C10000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C10000020000000000000001 /* Sources */,
+				C10000030000000000000001 /* Resources */,
+				C10000040000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C10000020000000000000001 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001,
+				B10000020000000000000001,
+				B10000030000000000000001,
+				B10000040000000000000001,
+				B10000050000000000000001,
+				B10000060000000000000001,
+				B10000070000000000000001,
+				B10000080000000000000001,
+				B10000090000000000000001,
+				B10000100000000000000001,
+				B10000110000000000000001,
+				B10000120000000000000001,
+				B10000130000000000000001,
+				B10000140000000000000001,
+				B10000150000000000000001,
+				B10000160000000000000001,
+				B10000170000000000000001,
+				B10000180000000000000001,
+				B10000190000000000000001,
+				B10000200000000000000001,
+				B10000210000000000000001,
+				B10000220000000000000001,
+				B10000230000000000000001,
+				B10000240000000000000001,
+				B10000250000000000000001,
+				B10000260000000000000001,
+			);
+			name = Sources;
+			sourceTree = "<group>";
+		};
+		C10000030000000000000001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				B10000270000000000000001,
+				B10000280000000000000001,
+				B10000290000000000000001,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		C10000040000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B10000300000000000000001 /* Chrono.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		D10000010000000000000001 /* Chrono */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E10000020000000000000001 /* Build configuration list for PBXNativeTarget "Chrono" */;
+			buildPhases = (
+				F10000010000000000000001 /* Sources */,
+				F10000020000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Chrono;
+			productName = Chrono;
+			productReference = B10000300000000000000001 /* Chrono.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D10000020000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = E10000010000000000000001 /* Build configuration list for PBXProject "Chrono" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+			);
+			mainGroup = C10000010000000000000001;
+			productRefGroup = C10000040000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D10000010000000000000001 /* Chrono */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F10000020000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000270000000000000001 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001,
+				A10000020000000000000001,
+				A10000030000000000000001,
+				A10000040000000000000001,
+				A10000050000000000000001,
+				A10000060000000000000001,
+				A10000070000000000000001,
+				A10000080000000000000001,
+				A10000090000000000000001,
+				A10000100000000000000001,
+				A10000110000000000000001,
+				A10000120000000000000001,
+				A10000130000000000000001,
+				A10000140000000000000001,
+				A10000150000000000000001,
+				A10000160000000000000001,
+				A10000170000000000000001,
+				A10000180000000000000001,
+				A10000190000000000000001,
+				A10000200000000000000001,
+				A10000210000000000000001,
+				A10000220000000000000001,
+				A10000230000000000000001,
+				A10000240000000000000001,
+				A10000250000000000000001,
+				A10000260000000000000001,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		E20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				COMBINE_HIDPI_IMAGES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E20000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Resources/Chrono.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = Resources/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chrono.macos;
+				PRODUCT_NAME = Chrono;
+			};
+			name = Debug;
+		};
+		E20000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Resources/Chrono.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = Resources/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.chrono.macos;
+				PRODUCT_NAME = Chrono;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		E10000010000000000000001 /* Build configuration list for PBXProject "Chrono" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				E20000010000000000000001 /* Debug */,
+				E20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E10000020000000000000001 /* Build configuration list for PBXNativeTarget "Chrono" */ = {
+			isa = XCBuildConfigurationList;
+			buildConfigurations = (
+				E20000030000000000000001 /* Debug */,
+				E20000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D10000020000000000000001 /* Project object */;
+}
