@@ -620,21 +620,55 @@ public struct WidgetEventSnapshot: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
+public struct WidgetReminderSnapshot: Codable, Sendable, Equatable, Identifiable {
+    public let id: String
+    public let title: String
+    public let listTitle: String
+    public let dueDate: Date?
+    public let hasDueTime: Bool
+    public let color: RGBAColor
+
+    public init(from reminder: ChronoReminder) {
+        self.id = reminder.id
+        self.title = reminder.title
+        self.listTitle = reminder.listTitle
+        self.dueDate = reminder.dueDate
+        self.hasDueTime = reminder.hasDueTime
+        self.color = reminder.color
+    }
+}
+
 public struct WidgetDataSnapshot: Codable, Sendable, Equatable {
     public let generatedAt: Date
     public let privacyRedactTitles: Bool
     public let upcomingEvents: [WidgetEventSnapshot]
     public let pendingReminderCount: Int
+    public let pendingReminders: [WidgetReminderSnapshot]
 
     public init(
         generatedAt: Date = Date(),
         privacyRedactTitles: Bool = false,
         upcomingEvents: [WidgetEventSnapshot] = [],
-        pendingReminderCount: Int = 0
+        pendingReminderCount: Int = 0,
+        pendingReminders: [WidgetReminderSnapshot] = []
     ) {
         self.generatedAt = generatedAt
         self.privacyRedactTitles = privacyRedactTitles
         self.upcomingEvents = upcomingEvents
         self.pendingReminderCount = pendingReminderCount
+        self.pendingReminders = pendingReminders
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case generatedAt, privacyRedactTitles, upcomingEvents, pendingReminderCount, pendingReminders
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.generatedAt = try c.decodeIfPresent(Date.self, forKey: .generatedAt) ?? Date()
+        self.privacyRedactTitles = try c.decodeIfPresent(Bool.self, forKey: .privacyRedactTitles) ?? false
+        self.upcomingEvents = try c.decodeIfPresent([WidgetEventSnapshot].self, forKey: .upcomingEvents) ?? []
+        self.pendingReminderCount = try c.decodeIfPresent(Int.self, forKey: .pendingReminderCount) ?? 0
+        self.pendingReminders = try c.decodeIfPresent([WidgetReminderSnapshot].self, forKey: .pendingReminders) ?? []
     }
 }

@@ -9,7 +9,7 @@ let package = Package(
     products: [
         .library(name: "ChronoCore", targets: ["ChronoCore"]),
         .executable(name: "Chrono", targets: ["Chrono"]),
-        .library(name: "ChronoWidgets", targets: ["ChronoWidgets"]),
+        .executable(name: "ChronoWidgetsExtension", targets: ["ChronoWidgets"]),
         .executable(name: "ChronoTestRunner", targets: ["ChronoTestRunner"])
     ],
     targets: [
@@ -25,7 +25,8 @@ let package = Package(
                 .linkedFramework("Security"),
                 .linkedFramework("Network"),
                 .linkedFramework("CryptoKit"),
-                .linkedFramework("AppKit")
+                .linkedFramework("AppKit"),
+                .linkedFramework("WidgetKit")
             ]
         ),
         .executableTarget(
@@ -41,10 +42,11 @@ let package = Package(
                 .linkedFramework("EventKit"),
                 .linkedFramework("ServiceManagement"),
                 .linkedFramework("Carbon"),
-                .linkedFramework("UserNotifications")
+                .linkedFramework("UserNotifications"),
+                .linkedFramework("WidgetKit")
             ]
         ),
-        .target(
+        .executableTarget(
             name: "ChronoWidgets",
             dependencies: ["ChronoCore"],
             path: "Sources/ChronoWidgets",
@@ -53,7 +55,8 @@ let package = Package(
             ],
             linkerSettings: [
                 .linkedFramework("WidgetKit"),
-                .linkedFramework("SwiftUI")
+                .linkedFramework("SwiftUI"),
+                .unsafeFlags(["-Xlinker", "-application_extension"])
             ]
         ),
         .executableTarget(

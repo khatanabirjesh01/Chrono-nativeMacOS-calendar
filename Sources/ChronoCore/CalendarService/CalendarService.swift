@@ -1,4 +1,5 @@
 import Foundation
+import WidgetKit
 
 /// Central application coordinator for Chrono.
 /// Integrates EventKit Calendars, Apple Reminders, Google Tasks, Undo/Redo, Notifications, and Local Productivity metadata.
@@ -747,12 +748,20 @@ public final class CalendarService: ObservableObject {
             .sorted { $0.startDate < $1.startDate }
             .prefix(12)
             .map { WidgetEventSnapshot(from: $0) }
+        let pendingRems = allRemindersAndTasks
+            .filter { !$0.isCompleted }
+            .prefix(12)
+            .map { WidgetReminderSnapshot(from: $0) }
         let snapshot = WidgetDataSnapshot(
             generatedAt: now,
             privacyRedactTitles: preferences.widgetPrivacyRedactTitles,
             upcomingEvents: Array(upcoming),
-            pendingReminderCount: pendingRemindersCount
+            pendingReminderCount: pendingRemindersCount,
+            pendingReminders: Array(pendingRems)
         )
         persistence.saveWidgetSnapshot(snapshot)
+        if Bundle.main.bundlePath.hasSuffix(".app") {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 }
