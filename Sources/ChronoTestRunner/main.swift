@@ -66,7 +66,8 @@ final class MockCalendarProvider: CalendarProviding, @unchecked Sendable {
             isRecurring: draft.recurrenceRule != nil,
             recurrenceRule: draft.recurrenceRule,
             alarms: draft.alarms,
-            isReadOnly: cal.isReadOnly
+            isReadOnly: cal.isReadOnly,
+            lastModifiedDate: Date()
         )
         events.append(ev)
         return ev
@@ -79,12 +80,18 @@ final class MockCalendarProvider: CalendarProviding, @unchecked Sendable {
         guard let idx = events.firstIndex(where: { $0.eventIdentifier == event.eventIdentifier }) else {
             throw ChronoError.eventNotFound(eventId: event.eventIdentifier)
         }
+        if let known = event.lastModifiedDate,
+           let current = events[idx].lastModifiedDate,
+           current.timeIntervalSince(known) > 2.0 {
+            throw ChronoError.externalModificationConflict(eventTitle: event.title)
+        }
         var updated = events[idx]
         updated.title = draft.title
         updated.startDate = draft.startDate
         updated.endDate = draft.endDate
         updated.location = draft.location.isEmpty ? nil : draft.location
         updated.notes = draft.notes.isEmpty ? nil : draft.notes
+        updated.lastModifiedDate = Date()
         events[idx] = updated
         return updated
     }
@@ -162,6 +169,38 @@ final class InMemoryTokenStore: TokenStoring, @unchecked Sendable {
     func deleteToken(forAccount accountId: String) throws { tokens.removeValue(forKey: accountId) }
 }
 
+// MARK: - Mock URLProtocol for Google Tasks REST API v1 Integration Tests
+
+final class MockGoogleTasksURLProtocol: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var handler: ((URLRequest) throws -> (HTTPURLResponse, Data))?
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let handler = Self.handler else {
+            client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
+            return
+        }
+        do {
+            let (response, data) = try handler(request)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: data)
+            client?.urlProtocolDidFinishLoading(self)
+        } catch {
+            client?.urlProtocol(self, didFailWithError: error)
+        }
+    }
+
+    override func stopLoading() {}
+}
+
+func makeMockURLSession() -> URLSession {
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [MockGoogleTasksURLProtocol.self]
+    return URLSession(configuration: config)
+}
+
 // MARK: - Test Suite Runner
 
 @main
@@ -183,7 +222,14 @@ struct ChronoTestRunner {
             ("13. Google Tasks Date-Only Formatting & Parsing", testGoogleTasksDateOnlyFormatting),
             ("14. Offline Sync State & Honest Local-Save Reporting", testOfflineAndHonestSyncState),
             ("15. Conflict Detection & Free Time Slots", testConflictsAndFreeTime),
-            ("16. PKCE Verifier & S256 Challenge Generation", testPKCEGeneration)
+            ("16. PKCE Verifier & S256 Challenge Generation", testPKCEGeneration),
+            ("17. Google Tasks API Pagination & Original ID Preservation", testGoogleTasksPaginationAndIds),
+            ("18. Google Tasks Completion & Reopen Two-Way PATCH Sync", testGoogleTasksCompletionSync),
+            ("19. Google Tasks HTTP 401 Auth Failure Marks Reauth Needed", testGoogleTasksAuthFailure),
+            ("20. Google Tasks HTTP 429 Rate Limit Handling", testGoogleTasksRateLimit),
+            ("21. External Modification Conflict Prevents Silent Overwrite", testExternalModificationConflict),
+            ("22. Account-Level & Calendar-Level Visibility Toggles", testVisibilityToggles),
+            ("23. Widget Snapshot Privacy Redaction & 1,000-Event Layout Benchmark", testWidgetPrivacyAndPerformanceBenchmark)
         ]
 
         var passed = 0
@@ -226,6 +272,7 @@ struct ChronoTestRunner {
         ]
 
         let day = makeBaseDay()
+        let baseModified = Date(timeIntervalSince1970: 1_766_400_000)
         mockCal.events = [
             ChronoEvent(
                 eventIdentifier: "ev-ml-1",
@@ -235,7 +282,8 @@ struct ChronoTestRunner {
                 calendarColor: .defaultBlue,
                 title: "Machine Learning Study",
                 startDate: day.addingTimeInterval(9 * 3600),
-                endDate: day.addingTimeInterval(11 * 3600)
+                endDate: day.addingTimeInterval(11 * 3600),
+                lastModifiedDate: baseModified
             ),
             ChronoEvent(
                 eventIdentifier: "ev-holiday-1",
@@ -247,7 +295,8 @@ struct ChronoTestRunner {
                 startDate: day,
                 endDate: day.addingTimeInterval(86400),
                 isAllDay: true,
-                isReadOnly: true
+                isReadOnly: true,
+                lastModifiedDate: baseModified
             )
         ]
 
@@ -439,7 +488,6 @@ struct ChronoTestRunner {
 
     static func testExternalChangeRefresh() async throws {
         let (service, mockCal, _) = await makeTestService()
-        // Simulate external edit in Google Calendar / Apple Calendar
         if let idx = mockCal.events.firstIndex(where: { $0.eventIdentifier == "ev-ml-1" }) {
             mockCal.events[idx].title = "Machine Learning Study (Edited on iPhone)"
         }
@@ -456,7 +504,7 @@ struct ChronoTestRunner {
     }
 
     static func testGoogleTasksDateOnlyFormatting() async throws {
-        let day = makeBaseDay().addingTimeInterval(15 * 3600 + 30 * 60) // 15:30 local
+        let day = makeBaseDay().addingTimeInterval(15 * 3600 + 30 * 60)
         let formatted = GoogleTasksProvider.formatGoogleTasksDueDate(day)
         try expectEqual(formatted, "2026-12-22T00:00:00.000Z", "Google Tasks due date must be RFC 3339 midnight UTC date-only")
         let parsed = GoogleTasksProvider.parseGoogleTasksDueDate(formatted)
@@ -473,7 +521,7 @@ struct ChronoTestRunner {
         _ = try await service.updateEvent(event, with: draft)
         let state = await MainActor.run { service.syncManager.calendarSyncState }
         if case .savedLocally = state {
-            // Expected honest offline local-save state
+            // Expected
         } else {
             throw TestFailure(message: "Expected .savedLocally when offline, got \(state)")
         }
@@ -494,5 +542,187 @@ struct ChronoTestRunner {
         let challenge = GoogleOAuthClient.codeChallenge(for: verifier)
         try expect(verifier.count >= 43, "PKCE verifier must be >= 43 chars")
         try expect(!challenge.contains("=") && !challenge.contains("+") && !challenge.contains("/"), "PKCE S256 challenge must be base64url encoded")
+    }
+
+    // MARK: - New Deep Integration & Benchmark Tests (17-23)
+
+    static func testGoogleTasksPaginationAndIds() async throws {
+        let tokenStore = InMemoryTokenStore()
+        let account = GoogleAccountProfile(id: "sub-1", email: "personal@gmail.com", displayName: "Personal")
+        try tokenStore.saveToken(
+            GoogleOAuthToken(accessToken: "valid-token", refreshToken: "ref-1", expiresAt: Date().addingTimeInterval(3600), scope: "tasks"),
+            forAccount: account.id
+        )
+
+        MockGoogleTasksURLProtocol.handler = { req in
+            let url = req.url!
+            let http = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            if url.absoluteString.contains("pageToken=page2") {
+                let json = #"{"items":[{"id":"gtask-002","etag":"\"e2\"","title":"Revise OS Notes","status":"needsAction","due":"2026-12-23T00:00:00.000Z"}]}"#
+                return (http, Data(json.utf8))
+            } else {
+                let json = #"{"items":[{"id":"gtask-001","etag":"\"e1\"","title":"Prepare ML Slides","status":"needsAction","due":"2026-12-22T00:00:00.000Z"}],"nextPageToken":"page2"}"#
+                return (http, Data(json.utf8))
+            }
+        }
+
+        let provider = GoogleTasksProvider(tokenStore: tokenStore, urlSession: makeMockURLSession(), accounts: [account])
+        let list = ChronoTaskList(id: GoogleTasksProvider.compositeListId(accountId: account.id, listId: "list-abc"), provider: .googleTasks, accountId: account.id, accountName: "Google Tasks — personal@gmail.com", title: "My Tasks", color: .defaultGreen)
+        let tasks = try await provider.fetchTasks(for: list, includeCompleted: false)
+        try expectEqual(tasks.count, 2, "Must paginate across both pages")
+        try expectEqual(tasks[0].id, "gtask-001", "Original Google Task ID page 1 preserved")
+        try expectEqual(tasks[1].id, "gtask-002", "Original Google Task ID page 2 preserved")
+        try expectEqual(tasks[0].hasDueTime, false, "Google Tasks must always report hasDueTime == false")
+        try expect(tasks[0].dueTimeLimitationNote != nil, "Google Tasks must explicitly include due-time limitation note")
+    }
+
+    static func testGoogleTasksCompletionSync() async throws {
+        let tokenStore = InMemoryTokenStore()
+        let account = GoogleAccountProfile(id: "sub-2", email: "work@gmail.com", displayName: "Work")
+        try tokenStore.saveToken(
+            GoogleOAuthToken(accessToken: "valid-token", refreshToken: "ref-2", expiresAt: Date().addingTimeInterval(3600), scope: "tasks"),
+            forAccount: account.id
+        )
+
+        MockGoogleTasksURLProtocol.handler = { req in
+            let url = req.url!
+            let http = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!
+            if req.httpMethod == "PATCH" {
+                let json = #"{"id":"gtask-99","title":"Deploy Build","status":"completed","completed":"2026-12-22T16:30:00.000Z"}"#
+                return (http, Data(json.utf8))
+            }
+            return (http, Data("{}".utf8))
+        }
+
+        let provider = GoogleTasksProvider(tokenStore: tokenStore, urlSession: makeMockURLSession(), accounts: [account])
+        let list = ChronoTaskList(id: GoogleTasksProvider.compositeListId(accountId: account.id, listId: "list-work"), provider: .googleTasks, accountId: account.id, accountName: "Google Tasks — work@gmail.com", title: "Work", color: .defaultGreen)
+        let task = ChronoReminder(id: "gtask-99", provider: .googleTasks, listId: list.id, listTitle: "Work", accountId: account.id, accountName: list.accountName, title: "Deploy Build", isCompleted: false)
+        let saved = try await provider.setCompleted(task, isCompleted: true, in: list)
+        try expectEqual(saved.id, "gtask-99", "Original task ID preserved after completion")
+        try expectEqual(saved.isCompleted, true, "Completion state synced via PATCH")
+    }
+
+    static func testGoogleTasksAuthFailure() async throws {
+        let tokenStore = InMemoryTokenStore()
+        let account = GoogleAccountProfile(id: "sub-3", email: "expired@gmail.com", displayName: "Expired")
+        try tokenStore.saveToken(
+            GoogleOAuthToken(accessToken: "stale-token", refreshToken: nil, expiresAt: Date().addingTimeInterval(3600), scope: "tasks"),
+            forAccount: account.id
+        )
+
+        MockGoogleTasksURLProtocol.handler = { req in
+            let http = HTTPURLResponse(url: req.url!, statusCode: 401, httpVersion: nil, headerFields: nil)!
+            return (http, Data(#"{"error":{"code":401}}"#.utf8))
+        }
+
+        let provider = GoogleTasksProvider(tokenStore: tokenStore, urlSession: makeMockURLSession(), accounts: [account])
+        var caughtAuth = false
+        do {
+            _ = try await provider.fetchTaskLists(for: account)
+        } catch ChronoError.authenticationRequired {
+            caughtAuth = true
+        }
+        try expect(caughtAuth, "401 without refresh token must throw ChronoError.authenticationRequired")
+        let updatedAccounts = await provider.configuredAccounts()
+        try expectEqual(updatedAccounts.first?.needsReauthorization, true, "Account must be flagged needsReauthorization")
+    }
+
+    static func testGoogleTasksRateLimit() async throws {
+        let tokenStore = InMemoryTokenStore()
+        let account = GoogleAccountProfile(id: "sub-4", email: "quota@gmail.com", displayName: "Quota")
+        try tokenStore.saveToken(
+            GoogleOAuthToken(accessToken: "valid-token", refreshToken: "ref", expiresAt: Date().addingTimeInterval(3600), scope: "tasks"),
+            forAccount: account.id
+        )
+
+        MockGoogleTasksURLProtocol.handler = { req in
+            let http = HTTPURLResponse(url: req.url!, statusCode: 429, httpVersion: nil, headerFields: ["Retry-After": "0"])!
+            return (http, Data(#"{"error":{"code":429}}"#.utf8))
+        }
+
+        let provider = GoogleTasksProvider(tokenStore: tokenStore, urlSession: makeMockURLSession(), accounts: [account])
+        var caughtRateLimit = false
+        do {
+            _ = try await provider.fetchTaskLists(for: account)
+        } catch ChronoError.rateLimited {
+            caughtRateLimit = true
+        }
+        try expect(caughtRateLimit, "Sustained HTTP 429 must throw ChronoError.rateLimited")
+    }
+
+    static func testExternalModificationConflict() async throws {
+        let (service, mockCal, _) = await makeTestService()
+        let event = await MainActor.run { service.events.first { $0.eventIdentifier == "ev-ml-1" }! }
+        // Simulate external edit bumping lastModifiedDate on provider after Chrono loaded it
+        if let idx = mockCal.events.firstIndex(where: { $0.eventIdentifier == "ev-ml-1" }) {
+            mockCal.events[idx].lastModifiedDate = Date().addingTimeInterval(120)
+        }
+        var draft = EventDraft(from: event)
+        draft.title = "Conflicting Local Title"
+
+        var caughtConflict = false
+        do {
+            _ = try await service.updateEvent(event, with: draft)
+        } catch ChronoError.externalModificationConflict {
+            caughtConflict = true
+        }
+        try expect(caughtConflict, "Must reject overwrite with ChronoError.externalModificationConflict")
+    }
+
+    static func testVisibilityToggles() async throws {
+        let (service, _, _) = await makeTestService()
+        await MainActor.run { service.toggleCalendarVisibility("cal-college") }
+        await service.refreshEventsOnly()
+        let remaining = await MainActor.run { service.events }
+        try expect(!remaining.contains(where: { $0.calendarId == "cal-college" }), "Hidden calendar events must not appear")
+
+        await MainActor.run { service.toggleCalendarVisibility("cal-college") }
+        await service.refreshEventsOnly()
+        let restored = await MainActor.run { service.events }
+        try expect(restored.contains(where: { $0.calendarId == "cal-college" }), "Re-enabled calendar events must reappear")
+    }
+
+    static func testWidgetPrivacyAndPerformanceBenchmark() async throws {
+        let (service, _, _) = await makeTestService()
+        await MainActor.run {
+            service.preferences.widgetPrivacyRedactTitles = true
+        }
+        await service.syncNotificationsAndWidgets()
+        let snapshotURL = await MainActor.run { service.persistence.widgetSnapshotURL }
+        let snapshot = LocalPersistence.loadWidgetSnapshot(from: snapshotURL)
+        try expect(snapshot != nil, "Widget snapshot JSON must be written")
+        try expectEqual(snapshot?.privacyRedactTitles, true, "Widget privacy flag must persist in snapshot")
+
+        // Performance Benchmark: Layout 1,000 overlapping events across 7 days
+        let baseDay = makeBaseDay()
+        var syntheticEvents: [ChronoEvent] = []
+        syntheticEvents.reserveCapacity(1000)
+        for i in 0..<1000 {
+            let dayOffset = Double(i % 7) * 86400.0
+            let startMin = Double((i * 17) % (22 * 60))
+            let start = baseDay.addingTimeInterval(dayOffset + startMin * 60.0)
+            let end = start.addingTimeInterval(Double(30 + (i % 4) * 30) * 60.0)
+            syntheticEvents.append(ChronoEvent(
+                eventIdentifier: "bench-\(i)",
+                calendarId: "cal-bench",
+                calendarTitle: "Bench",
+                accountName: "Test",
+                calendarColor: .defaultBlue,
+                title: "Event \(i)",
+                startDate: start,
+                endDate: end
+            ))
+        }
+
+        let t0 = CFAbsoluteTimeGetCurrent()
+        var totalBlocks = 0
+        for d in 0..<7 {
+            let day = baseDay.addingTimeInterval(Double(d) * 86400.0)
+            totalBlocks += CalendarLayoutEngine.layoutEvents(syntheticEvents, for: day, hourHeight: 64).count
+        }
+        let elapsedMs = (CFAbsoluteTimeGetCurrent() - t0) * 1000.0
+        print(String(format: "  [Benchmark] 1,000-event 7-day overlap layout -> %d blocks in %.2f ms", totalBlocks, elapsedMs))
+        try expect(totalBlocks >= 1000, "All 1,000 events must be laid out")
+        try expect(elapsedMs < 250.0, "1,000-event 7-day layout must complete in under 250ms on Apple Silicon")
     }
 }
